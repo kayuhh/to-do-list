@@ -1,0 +1,302 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To Do List ˙𐃷˙</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #863737;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+        }
+
+        /* Home Button Styles */
+        /* Updated Home Button Styles */
+        .home-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 35px;
+            height: 35px;
+            background-color: #fcf6e5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border-radius: 10px;
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
+            text-decoration: none;
+            z-index: 100;
+            color: #839637; /* This sets the icon color */
+        }
+
+        .home-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        .home-btn:hover {
+            transform: scale(1.1);
+            background-color: #839637;
+            color: #fcf6e5; /* Icon turns cream on hover */
+        }
+
+        .home-btn:active {
+            transform: translateY(2px);
+            box-shadow: 1px 1px 0px rgba(0,0,0,0.2);
+        }
+
+        .app-container {
+            width: 350px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* Layout */
+        .top-grid { display: flex; gap: 15px; align-items: flex-start; }
+        .right-column { display: flex; flex-direction: column; flex-grow: 1; }
+
+        .date-card {
+            background-color: #fcf6e5;
+            padding: 12px 8px;
+            border-radius: 20px;
+            text-align: center;
+            width: 75px;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.15);
+        }
+
+        .date-circle {
+            background-color: #8da47e;
+            color: white;
+            width: 32px;
+            height: 32px;
+            line-height: 32px;
+            border-radius: 50%;
+            margin: 5px auto;
+            font-weight: bold;
+        }
+
+        .day, .month { font-size: 11px; font-weight: bold; color: #4a4a4a; }
+
+        /* Progress Bar */
+        .progress-label {
+            background-color: #fcf6e5;
+            padding: 5px;
+            border-radius: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: #4a4a4a;
+        }
+
+        .progress-bar { background-color: #470909; height: 16px; border-radius: 10px; overflow: hidden; }
+        .progress-fill {
+            background-color: #839637;
+            height: 100%;
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .todo-title { color: #fcf6e5; margin: 10px 0 0 5px; font-size: 1rem; font-weight: 600; }
+
+        /* Input */
+        .input-group { display: flex; gap: 10px; }
+        input {
+            flex-grow: 1;
+            border: none;
+            padding: 12px 15px;
+            border-radius: 20px;
+            background-color: #fcf6e5;
+            outline: none;
+            box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.603);
+            font-family: inherit;
+        }
+
+        .add-btn {
+            background-color: #839637;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .add-btn:hover { transform: scale(1.1); }
+
+        /* Task List */
+        .task-list { 
+            background-color: #fcf6e5; 
+            min-height: 180px; 
+            max-height: 300px;
+            overflow-y: auto;
+            border-radius: 25px; 
+            padding: 20px; 
+            box-shadow: inset 2px 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .task-item { 
+            display: flex; 
+            align-items: center; 
+            margin-bottom: 12px; 
+            padding: 5px 0;
+            cursor: pointer; 
+            font-weight: 500; 
+            color: #333;
+            animation: slideIn 0.3s ease-out;
+            transition: transform 0.2s;
+        }
+        
+        .task-item:active { transform: scale(0.95); }
+        .task-item.completed { text-decoration: line-through; opacity: 0.5; }
+
+        /* Buttons */
+        .finish-btn {
+            background-color: #b5c09a;
+            border: 3px solid #1a1c12;
+            padding: 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0px 4px 0px #1a1c12;
+            margin-top: 10px;
+            transition: all 0.2s;
+        }
+        .finish-btn:active { transform: translateY(4px); box-shadow: 0px 0px 0px #1a1c12; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="home-btn" title="Back to Home">
+    <svg viewBox="0 0 24 24">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+    </svg>
+    </a>
+
+    <div class="app-container">
+        <div class="top-grid">
+            <div class="date-card">
+                <span class="day" id="displayDay">Sunday</span>
+                <div class="date-circle" id="displayDate">5</div>
+                <span class="month" id="displayMonth">April</span>
+            </div>
+            <div class="right-column">
+                <div class="progress-section">
+                    <div class="progress-label">Progression</div>
+                    <div class="progress-bar">
+                        <div id="progressBar" class="progress-fill"></div>
+                    </div>
+                </div>
+                <h3 class="todo-title">To do list:</h3>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Write your task here...">
+            <button class="add-btn" id="addBtn">+</button>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+
+        <button class="finish-btn" id="finishBtn">FINISH DAY</button>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById('taskInput');
+        const taskList = document.getElementById('taskList');
+        const progressBar = document.getElementById('progressBar');
+        const addBtn = document.getElementById('addBtn');
+        const finishBtn = document.getElementById('finishBtn');
+
+        let savedTasks = JSON.parse(localStorage.getItem('myTasks')) || [];
+        
+        function init() {
+            const now = new Date();
+            document.getElementById('displayDay').innerText = now.toLocaleDateString('en-US', {weekday: 'long'});
+            document.getElementById('displayDate').innerText = now.getDate();
+            document.getElementById('displayMonth').innerText = now.toLocaleDateString('en-US', {month: 'long'});
+            
+            savedTasks.forEach(task => renderTask(task.text, task.completed));
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const items = document.querySelectorAll('.task-item');
+            const total = items.length;
+            const completed = document.querySelectorAll('.task-item.completed').length;
+            const percentage = total === 0 ? 0 : (completed / total) * 100;
+            progressBar.style.width = percentage + "%";
+            saveToStorage();
+        }
+
+        function saveToStorage() {
+            const tasksToSave = [];
+            document.querySelectorAll('.task-item').forEach(item => {
+                tasksToSave.push({
+                    text: item.querySelector('span').innerText,
+                    completed: item.classList.contains('completed')
+                });
+            });
+            localStorage.setItem('myTasks', JSON.stringify(tasksToSave));
+        }
+
+        function renderTask(text, isCompleted = false) {
+            const div = document.createElement('div');
+            div.className = `task-item ${isCompleted ? 'completed' : ''}`;
+            div.innerHTML = `<span>${text}</span>`;
+            
+            div.onclick = () => {
+                div.classList.toggle('completed');
+                updateProgress();
+            };
+
+            taskList.appendChild(div);
+        }
+
+        function addTask() {
+            const val = taskInput.value.trim();
+            if (val === "") return;
+            renderTask(val);
+            taskInput.value = "";
+            updateProgress();
+        }
+
+        addBtn.addEventListener('click', addTask);
+        
+        finishBtn.addEventListener('click', () => {
+            if(confirm("Are you sure you want to clear your list for today?")) {
+                taskList.innerHTML = "";
+                localStorage.removeItem('myTasks');
+                updateProgress();
+            }
+        });
+
+        taskInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') addTask();
+        });
+
+        init();
+    </script>
+</body>
+</html>

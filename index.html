@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main Hub ᶻ 𝘇 𐰁</title>
+    <style>
+        body {
+            background-color: #8da47e; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* The Card Container */
+        .hub-container {
+            background-color: #6b7e5c;
+            width: 350px;
+            padding: 40px 20px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0px 10px 20px rgba(0,0,0,0.2);
+            animation: fadeIn 0.8s ease-out;
+            position: relative;
+        }
+
+        .hub-title {
+            color: #fcf6e5;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .main-image {
+            width: 180px;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 20px;
+            border: 5px solid #fcf6e5;
+            margin-bottom: 25px;
+            transition: 0.3s;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background-color: #fcf6e5;
+            color: #4a4a4a;
+            border: none;
+            padding: 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            box-shadow: 0px 4px 0px #47543a;
+            display: block;
+            cursor: pointer;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            background-color: #ffffff;
+        }
+
+        .nav-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0px 0px 0px #47543a;
+        }
+
+        /* Settings Section */
+        .settings-area {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(252, 246, 229, 0.2);
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .settings-input {
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            outline: none;
+            font-size: 0.9rem;
+        }
+
+        .toggle-settings {
+            color: #fcf6e5;
+            font-size: 0.8rem;
+            text-decoration: underline;
+            cursor: pointer;
+            margin-top: 15px;
+            display: inline-block;
+            opacity: 0.7;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="hub-container">
+        <h1 class="hub-title" id="display-title">Your To Do List</h1>
+        
+        <img src="https://i.pinimg.com/1200x/2e/b8/9c/2eb89c0e50af914181bb1fea51d6a52e.jpg" 
+             alt="Aesthetic Icon" 
+             class="main-image" 
+             id="display-image">
+
+        <div class="button-group">
+            <a href="todo.html" class="nav-btn">Today's to do list</a>
+            <a href="calendar.html" class="nav-btn">Calendar</a>
+        </div>
+
+        <span class="toggle-settings" onclick="toggleSettings()">Customize Hub</span>
+
+        <div class="settings-area" id="settings-area">
+            <input type="text" id="name-input" class="settings-input" placeholder="Enter your name...">
+            <input type="text" id="image-input" class="settings-input" placeholder="Paste Pinterest Image URL...">
+            <button onclick="savePersonalization()" class="nav-btn" style="background-color: #839637; color: white; box-shadow: 0px 4px 0px #2d3625;">Save Changes</button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. LOAD DATA ON START ---
+        window.onload = function() {
+            const savedName = localStorage.getItem('hubUserName');
+            const savedImage = localStorage.getItem('hubUserImage');
+
+            if (savedName) {
+                document.getElementById('display-title').innerText = savedName + "'s To Do List";
+            }
+            if (savedImage) {
+                document.getElementById('display-image').src = savedImage;
+            }
+        };
+
+        // --- 2. SAVE DATA ---
+        function savePersonalization() {
+            const nameValue = document.getElementById('name-input').value;
+            const imageValue = document.getElementById('image-input').value;
+
+            if (nameValue) {
+                localStorage.setItem('hubUserName', nameValue);
+                document.getElementById('display-title').innerText = nameValue + "'s To Do List";
+            }
+
+            if (imageValue) {
+                localStorage.setItem('hubUserImage', imageValue);
+                document.getElementById('display-image').src = imageValue;
+            }
+
+            // Hide settings after saving
+            toggleSettings();
+            alert("Hub updated! ദ്ദി ˉ͈̀꒳ˉ͈́ )✧");
+        }
+
+        // --- 3. TOGGLE SETTINGS VISIBILITY ---
+        function toggleSettings() {
+            const area = document.getElementById('settings-area');
+            if (area.style.display === "flex") {
+                area.style.display = "none";
+            } else {
+                area.style.display = "flex";
+            }
+        }
+    </script>
+
+</body>
+</html>

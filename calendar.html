@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>To Do List ˙𐃷˙</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #863737;
+            --card-bg: #fcf6e5;
+            --primary-green: #839637;
+            --light-green: #b5c09a;
+            --dark-green: #6c7a2d;
+            --circle-green: #8da47e;
+            --text-dark: #4a4a4a;
+            --text-black: #1a1c12;
+            --progress-bg: #470909;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            margin: 0;
+            font-family: 'Quicksand', sans-serif;
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            padding: 20px 0;
+            scroll-behavior: smooth;
+        }
+
+        /* --- Home Button --- */
+        .home-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 35px;
+            height: 35px;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.15);
+            transition: all 0.2s ease;
+            color: var(--primary-green);
+            text-decoration: none;
+            z-index: 100;
+        }
+
+        .home-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        .home-btn:hover {
+            background-color: var(--primary-green);
+            color: var(--card-bg);
+            transform: scale(1.05);
+        }
+
+        .home-btn:active {
+            transform: scale(0.95) translateY(2px);
+            box-shadow: 2px 2px 0px rgba(0,0,0,0.15);
+        }
+
+        /* --- Global App Container --- */
+        .app-container {
+            width: 90%;
+            max-width: 800px;
+            background-color: transparent;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        /* --- Top Navigation --- */
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            background-color: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 20px;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.15);
+        }
+
+        .nav-btn {
+            background-color: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: 2px 3px 0px var(--text-black);
+            transition: all 0.2s;
+        }
+        .nav-btn:active { transform: translateY(2px); box-shadow: 0px 1px 0px var(--text-black); }
+
+        /* --- Screen 1: Yearly View --- */
+        #year-screen { display: block; }
+        
+        .header-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.15);
+        }
+
+        .header-controls h2 { margin: 0; font-size: 1.8rem; color: var(--text-black); width: 150px; text-align: center; }
+        
+        .arrow-btn {
+            background-color: var(--light-green);
+            border: 2px solid var(--text-black);
+            color: var(--text-black);
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 2px 2px 0px var(--text-black);
+            transition: all 0.2s;
+        }
+        .arrow-btn:active { transform: translateY(2px); box-shadow: 0px 0px 0px var(--text-black); }
+
+        .months-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .mini-month {
+            background-color: var(--card-bg);
+            border-radius: 20px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.15);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .mini-month:hover {
+            transform: scale(1.05);
+            background-color: #fffaf0;
+            outline: 3px solid var(--primary-green);
+        }
+        .mini-month h3 { margin: 0 0 10px 0; color: var(--primary-green); }
+        .mini-days {
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 0.6rem; color: #999;
+        }
+
+        /* --- Screen 2: Monthly Planner --- */
+        #month-screen { display: none; flex-direction: column; gap: 20px; }
+
+        .month-layout {
+            display: flex;
+            gap: 20px;
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 25px;
+            box-shadow: 6px 6px 0px rgba(0,0,0,0.15);
+        }
+
+        /* Side Panel (Notes & Big Date) */
+        .side-panel {
+            width: 25%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            border-right: 3px dashed var(--light-green);
+            padding-right: 20px;
+        }
+
+        .big-date-display { text-align: center; color: var(--bg-color); }
+        .big-date-display h1 { font-size: 4rem; margin: 0; line-height: 1; }
+        .big-date-display h3 { font-size: 1.5rem; margin: 5px 0 0 0; }
+
+        .notes-area {
+            width: 100%;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .notes-title { font-weight: bold; margin-bottom: 5px; text-align: center; background: var(--light-green); border-radius: 10px; padding: 5px;}
+        textarea {
+            width: 100%;
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            resize: none;
+            font-family: inherit;
+            font-size: 1rem;
+            color: var(--text-dark);
+            outline: none;
+            background-image: linear-gradient(transparent, transparent 29px, #d1d1d1 30px);
+            background-size: 100% 30px;
+            line-height: 30px;
+            padding: 0 5px;
+        }
+
+        /* Main Calendar Grid */
+        .calendar-main { width: 75%; display: flex; flex-direction: column; }
+        .days-header { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-weight: bold; margin-bottom: 10px; color: var(--primary-green); }
+        .calendar-grid-large {
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; flex-grow: 1;
+        }
+        .day-box {
+            background-color: rgba(181, 192, 154, 0.3); /* Transparent light green */
+            border-radius: 10px;
+            min-height: 60px;
+            padding: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .day-box:hover { background-color: var(--primary-green); color: white; transform: scale(1.05); z-index: 10; }
+        .day-box.selected { border: 3px solid var(--bg-color); background-color: var(--circle-green); color: white; }
+        .day-box.has-tasks::after {
+            content: '•'; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); color: var(--bg-color); font-size: 1.5rem; line-height: 0.5;
+        }
+
+        /* --- To-Do Section (Appears below Month layout) --- */
+        #todo-section {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 25px;
+            box-shadow: 6px 6px 0px rgba(0,0,0,0.15);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 10px;
+            display: none; /* Hidden until a date is clicked */
+        }
+
+        .todo-header-container { display: flex; gap: 15px; align-items: center; }
+        .date-card {
+            background-color: white; padding: 12px 8px; border-radius: 20px; text-align: center; width: 85px; box-shadow: 4px 4px 0px rgba(0,0,0,0.1);
+        }
+        .date-circle {
+            background-color: var(--circle-green); color: white; width: 32px; height: 32px; line-height: 32px; border-radius: 50%; margin: 5px auto; font-weight: bold;
+        }
+        .day, .month { font-size: 11px; font-weight: bold; color: var(--text-dark); }
+        
+        .progress-container { flex-grow: 1; }
+        .progress-label {
+            background-color: white; padding: 5px; border-radius: 15px; text-align: center; font-weight: bold; font-size: 13px; margin-bottom: 8px; box-shadow: 2px 2px 0px rgba(0,0,0,0.05);
+        }
+        .progress-bar { background-color: var(--progress-bg); height: 16px; border-radius: 10px; overflow: hidden; }
+        .progress-fill { background-color: var(--primary-green); height: 100%; width: 0%; transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+        .todo-title { color: var(--bg-color); margin: 0; font-size: 1.2rem; font-weight: 700; text-align: center; }
+
+        .input-group { display: flex; gap: 10px; }
+        .input-group input {
+            flex-grow: 1; border: none; padding: 12px 15px; border-radius: 20px; background-color: white; outline: none; box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.2); font-family: inherit; font-size: 1rem;
+        }
+        .add-btn {
+            background-color: var(--primary-green); color: white; border: none; width: 45px; height: 45px; border-radius: 50%; font-size: 24px; cursor: pointer; transition: transform 0.2s; box-shadow: 2px 2px 0px rgba(0,0,0,0.2);
+        }
+        .add-btn:hover { transform: scale(1.1); }
+
+        .task-list { 
+            background-color: white; min-height: 150px; max-height: 250px; overflow-y: auto; border-radius: 20px; padding: 15px; box-shadow: inset 2px 2px 5px rgba(0,0,0,0.05);
+        }
+        .task-item { 
+            display: flex; align-items: center; margin-bottom: 12px; padding: 5px; cursor: pointer; font-weight: 600; color: #333; animation: fadeIn 0.3s ease-out; transition: transform 0.2s; border-radius: 10px;
+        }
+        .task-item:hover { background-color: #f0f0f0; }
+        .task-item:active { transform: scale(0.98); }
+        .task-item.completed { text-decoration: line-through; opacity: 0.5; }
+
+        .finish-btn {
+            background-color: var(--light-green); border: 3px solid var(--text-black); padding: 12px; border-radius: 15px; font-weight: bold; font-family: inherit; font-size: 1.1rem; cursor: pointer; box-shadow: 0px 4px 0px var(--text-black); margin-top: 5px; transition: all 0.2s;
+        }
+        .finish-btn:active { transform: translateY(4px); box-shadow: 0px 0px 0px var(--text-black); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive */
+        @media (max-width: 650px) {
+            .month-layout { flex-direction: column; }
+            .side-panel { width: 100%; border-right: none; border-bottom: 3px dashed var(--light-green); padding-right: 0; padding-bottom: 20px; }
+            .calendar-main { width: 100%; }
+            /* Reposition home button slightly for smaller screens if needed */
+            .home-btn { top: 15px; left: 15px; width: 40px; height: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <a href="index.html" class="home-btn" title="Back to Home">
+        <svg viewBox="0 0 24 24">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+        </svg>
+    </a>
+
+    <div class="app-container">
+        
+        <div class="nav-bar">
+            <button class="nav-btn" onclick="showYearScreen()">Yearly View</button>
+            <button class="nav-btn" style="background-color: var(--bg-color);" onclick="jumpToToday()">Today's Planner</button>
+        </div>
+
+        <div id="year-screen">
+            <div class="header-controls">
+                <button class="arrow-btn" onclick="changeYear(-1)">&lt;</button>
+                <h2 id="display-year">2026</h2>
+                <button class="arrow-btn" onclick="changeYear(1)">&gt;</button>
+            </div>
+            <div class="months-grid" id="yearly-grid-container">
+                </div>
+        </div>
+
+        <div id="month-screen">
+            <div class="header-controls">
+                <button class="arrow-btn" onclick="changeMonth(-1)">&lt;</button>
+                <h2 id="display-month-title">April 2026</h2>
+                <button class="arrow-btn" onclick="changeMonth(1)">&gt;</button>
+            </div>
+
+            <div class="month-layout">
+                <div class="side-panel">
+                    <div class="big-date-display">
+                        <h1 id="side-panel-date">--</h1>
+                        <h3 id="side-panel-month">Select a Day</h3>
+                    </div>
+                    <div class="notes-area">
+                        <div class="notes-title">Monthly Notes</div>
+                        <textarea id="monthly-notes" placeholder="Jot down goals or reminders for this month here..."></textarea>
+                    </div>
+                </div>
+
+                <div class="calendar-main">
+                    <div class="days-header">
+                        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                    </div>
+                    <div class="calendar-grid-large" id="main-calendar-grid">
+                        </div>
+                </div>
+            </div>
+
+            <div id="todo-section">
+                <h2 class="todo-title" id="todo-date-title">Planner for...</h2>
+                <div class="todo-header-container">
+                    <div class="date-card">
+                        <span class="day" id="todo-display-day">Day</span>
+                        <div class="date-circle" id="todo-display-date">00</div>
+                        <span class="month" id="todo-display-month">Month</span>
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-label">Progression</div>
+                        <div class="progress-bar">
+                            <div id="progressBar" class="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <input type="text" id="taskInput" placeholder="Add a new task...">
+                    <button class="add-btn" id="addBtn">+</button>
+                </div>
+
+                <div class="task-list" id="taskList"></div>
+
+                <button class="finish-btn" id="finishBtn">FINISH DAY</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- State Variables ---
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        
+        let currentDate = new Date();
+        let viewYear = currentDate.getFullYear();
+        let viewMonth = currentDate.getMonth(); 
+        let selectedDateKey = null; // Format: YYYY-MM-DD
+
+        // --- DOM Elements ---
+        const yearScreen = document.getElementById('year-screen');
+        const monthScreen = document.getElementById('month-screen');
+        const todoSection = document.getElementById('todo-section');
+        const notesArea = document.getElementById('monthly-notes');
+        const taskInput = document.getElementById('taskInput');
+        const taskList = document.getElementById('taskList');
+        const progressBar = document.getElementById('progressBar');
+
+        // --- Initialization ---
+        function init() {
+            renderYearScreen();
+            
+            // Note Auto-save listener
+            notesArea.addEventListener('input', saveNotes);
+            
+            // To-Do Listeners
+            document.getElementById('addBtn').addEventListener('click', addTask);
+            taskInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') addTask(); });
+            document.getElementById('finishBtn').addEventListener('click', clearDay);
+        }
+
+        // --- Navigation Logic ---
+        function showYearScreen() {
+            yearScreen.style.display = 'block';
+            monthScreen.style.display = 'none';
+            todoSection.style.display = 'none';
+            renderYearScreen();
+        }
+
+        function showMonthScreen(monthIndex) {
+            viewMonth = monthIndex;
+            yearScreen.style.display = 'none';
+            monthScreen.style.display = 'flex';
+            renderMonthScreen();
+            
+            // If we just opened the month view, hide the todo section until a day is clicked
+            todoSection.style.display = 'none';
+            document.getElementById('side-panel-date').innerText = "--";
+            document.getElementById('side-panel-month').innerText = monthNames[viewMonth];
+        }
+
+        function jumpToToday() {
+            currentDate = new Date();
+            viewYear = currentDate.getFullYear();
+            viewMonth = currentDate.getMonth();
+            showMonthScreen(viewMonth);
+            selectDate(currentDate.getDate());
+        }
+
+        function changeYear(dir) {
+            viewYear += dir;
+            renderYearScreen();
+        }
+
+        function changeMonth(dir) {
+            viewMonth += dir;
+            if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+            if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+            renderMonthScreen();
+            todoSection.style.display = 'none'; // reset to-do view on month change
+        }
+
+        // --- Render Functions ---
+        function renderYearScreen() {
+            document.getElementById('display-year').innerText = viewYear;
+            const container = document.getElementById('yearly-grid-container');
+            container.innerHTML = '';
+
+            for (let m = 0; m < 12; m++) {
+                const monthDiv = document.createElement('div');
+                monthDiv.className = 'mini-month';
+                monthDiv.onclick = () => showMonthScreen(m);
+                
+                let html = `<h3>${monthNames[m]}</h3><div class="mini-days">`;
+                const daysInMonth = new Date(viewYear, m + 1, 0).getDate();
+                for(let d = 1; d <= daysInMonth; d++) { html += `<span>${d}</span>`; }
+                html += `</div>`;
+                
+                monthDiv.innerHTML = html;
+                container.appendChild(monthDiv);
+            }
+        }
+
+        function renderMonthScreen() {
+            document.getElementById('display-month-title').innerText = `${monthNames[viewMonth]} ${viewYear}`;
+            document.getElementById('side-panel-month').innerText = monthNames[viewMonth];
+            
+            // Load Notes
+            const notesKey = `notes-${viewYear}-${viewMonth}`;
+            notesArea.value = localStorage.getItem(notesKey) || '';
+
+            // Render Calendar Grid
+            const grid = document.getElementById('main-calendar-grid');
+            grid.innerHTML = '';
+            
+            const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+            const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+            // Empty slots for days before the 1st
+            for (let i = 0; i < firstDay; i++) {
+                const empty = document.createElement('div');
+                grid.appendChild(empty);
+            }
+
+            for (let d = 1; d <= daysInMonth; d++) {
+                const dayBox = document.createElement('div');
+                dayBox.className = 'day-box';
+                dayBox.innerText = d;
+                
+                // Check if date has tasks in storage
+                const dateKey = `${viewYear}-${viewMonth}-${d}`;
+                const storedTasks = JSON.parse(localStorage.getItem(`tasks-${dateKey}`)) || [];
+                if(storedTasks.length > 0) { dayBox.classList.add('has-tasks'); }
+
+                if (selectedDateKey === dateKey) { dayBox.classList.add('selected'); }
+
+                dayBox.onclick = () => selectDate(d);
+                grid.appendChild(dayBox);
+            }
+        }
+
+        // --- Selection & To-Do Logic ---
+        function selectDate(day) {
+            selectedDateKey = `${viewYear}-${viewMonth}-${day}`;
+            const dateObj = new Date(viewYear, viewMonth, day);
+            
+            // Update UI
+            renderMonthScreen(); // re-render to show selected highlight
+            document.getElementById('side-panel-date').innerText = day < 10 ? '0'+day : day;
+            
+            todoSection.style.display = 'flex';
+            document.getElementById('todo-date-title').innerText = `Planner for ${monthNames[viewMonth]} ${day}, ${viewYear}`;
+            document.getElementById('todo-display-day').innerText = dayNames[dateObj.getDay()];
+            document.getElementById('todo-display-date').innerText = day;
+            document.getElementById('todo-display-month').innerText = monthNames[viewMonth];
+
+            // Load Tasks
+            loadTasksForSelectedDate();
+            
+            // Scroll down smoothly
+            setTimeout(() => { todoSection.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, 100);
+        }
+
+        function loadTasksForSelectedDate() {
+            taskList.innerHTML = '';
+            const tasks = JSON.parse(localStorage.getItem(`tasks-${selectedDateKey}`)) || [];
+            tasks.forEach(task => renderTaskDOM(task.text, task.completed));
+            updateProgress();
+        }
+
+        function saveTasks() {
+            const tasksToSave = [];
+            document.querySelectorAll('.task-item').forEach(item => {
+                tasksToSave.push({
+                    text: item.innerText,
+                    completed: item.classList.contains('completed')
+                });
+            });
+            localStorage.setItem(`tasks-${selectedDateKey}`, JSON.stringify(tasksToSave));
+            renderMonthScreen(); // Re-render month to update dot indicators
+        }
+
+        function saveNotes() {
+            const notesKey = `notes-${viewYear}-${viewMonth}`;
+            localStorage.setItem(notesKey, notesArea.value);
+        }
+
+        function renderTaskDOM(text, isCompleted = false) {
+            const div = document.createElement('div');
+            div.className = `task-item ${isCompleted ? 'completed' : ''}`;
+            div.innerText = text; // Just text, no leaves
+            
+            div.onclick = () => {
+                div.classList.toggle('completed');
+                updateProgress();
+            };
+            taskList.appendChild(div);
+        }
+
+        function addTask() {
+            const val = taskInput.value.trim();
+            if (val === "") return;
+            renderTaskDOM(val);
+            taskInput.value = "";
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const items = document.querySelectorAll('.task-item');
+            const total = items.length;
+            const completed = document.querySelectorAll('.task-item.completed').length;
+            const percentage = total === 0 ? 0 : (completed / total) * 100;
+            progressBar.style.width = percentage + "%";
+            saveTasks();
+        }
+
+        function clearDay() {
+            if(confirm("Are you sure you want to clear your list for this date?")) {
+                taskList.innerHTML = "";
+                localStorage.removeItem(`tasks-${selectedDateKey}`);
+                updateProgress();
+            }
+        }
+
+        // Start App
+        init();
+    </script>
+</body>
+</html>
